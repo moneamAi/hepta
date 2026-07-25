@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل المنتج | مطبخ هيبتا</title>
+    <style>
+        :root { --header-color: #9C8478; --title-color: #A82E2B; --text-color: #000000; --bg-color: #FFFFFF; --font-main: 'Segoe UI', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
+        body { background-color: var(--bg-color); color: var(--text-color); }
+        a { text-decoration: none; }
+        
+        header { background-color: var(--header-color); padding: 15px 5%; display: flex; justify-content: center; position: sticky; top: 0; z-index: 100; }
+        header img { height: 70px; object-fit: contain; }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        
+        /* Product Layout */
+        .product-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        
+        /* Gallery */
+        .gallery { display: flex; flex-direction: column; gap: 10px; }
+        .main-img { width: 100%; height: 400px; object-fit: cover; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .thumbnails { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
+        .thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: 0.3s; }
+        .thumb:hover, .thumb.active { border-color: var(--title-color); }
+
+        /* Details */
+        .details h1 { color: var(--title-color); font-size: 2.5rem; margin-bottom: 15px; }
+        .price-area { margin-bottom: 25px; font-size: 1.5rem; font-weight: bold; }
+        .price-old { text-decoration: line-through; color: #999; font-size: 1.2rem; margin-left: 15px; }
+        .price-new { color: var(--title-color); }
+        .description { font-size: 1.1rem; line-height: 1.8; color: #444; margin-bottom: 20px; }
+        .ingredients { margin-bottom: 30px; background: #f9f9f9; padding: 15px; border-radius: 10px; }
+        .ingredients h3 { color: var(--header-color); margin-bottom: 10px; }
+        
+        .btn-order { background-color: var(--title-color); color: #fff; padding: 15px 40px; border-radius: 30px; font-size: 1.2rem; border: none; cursor: pointer; width: 100%; transition: 0.3s; font-weight: bold; }
+        .btn-order:hover { background-color: #8a2422; transform: translateY(-2px); }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; opacity: 0; transition: opacity 0.3s; }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal { background: #fff; padding: 30px; border-radius: 15px; width: 90%; max-width: 500px; position: relative; transform: translateY(-20px); transition: 0.3s; }
+        .modal-overlay.active .modal { transform: translateY(0); }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #777; }
+        .modal h2 { color: var(--header-color); margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; }
+        .form-group input[readonly] { background: #f0f0f0; color: #555; }
+        
+        .loader { text-align: center; font-size: 1.2rem; padding: 50px; }
+
+        @media (max-width: 768px) {
+            .product-wrapper { grid-template-columns: 1fr; }
+            .main-img { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html">
+            <img src="https://i.ibb.co/F4XJw9v7/image.png" alt="مطبخ هيبتا">
+        </a>
+    </header>
+
+    <div class="container" id="productContainer">
+        <div class="loader">جاري تحميل تفاصيل المنتج...</div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h2>تأكيد الطلب</h2>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label>المنتج</label>
+                    <input type="text" id="modalProductName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>السعر</label>
+                    <input type="text" id="modalProductPrice" readonly>
+                </div>
+                <div class="form-group">
+                    <label>الاسم بالكامل *</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف *</label>
+                    <input type="tel" id="customerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>العنوان بالتفصيل *</label>
+                    <textarea id="customerAddress" rows="2" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات (اختياري)</label>
+                    <textarea id="customerNotes" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-order">إرسال الطلب عبر واتساب</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db } from './firebase.js';
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        let currentProduct = null;
+
+        async function loadProduct() {
+            if(!productId) {
+                document.getElementById('productContainer').innerHTML = '<h2>المنتج غير موجود.</h2>';
+                return;
+            }
+
+            try {
+                const docRef = doc(db, "products", productId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    currentProduct = docSnap.data();
+                    renderProduct();
+                } else {
+                    document.getElementById('productContainer').innerHTML = '<h2>المنتج غير موجود.</h2>';
+                }
+            } catch (error) {
+                console.error("Error fetching product:", error);
+                document.getElementById('productContainer').innerHTML = '<h2>حدث خطأ أثناء تحميل البيانات.</h2>';
+            }
+        }
+
+        function renderProduct() {
+            const hasOffer = currentProduct.hasOffer;
+            const finalPrice = hasOffer ? currentProduct.offerPrice : currentProduct.price;
+            
+            const priceHtml = hasOffer 
+                ? `<span class="price-old">${currentProduct.price} ج.م</span> <span class="price-new">${currentProduct.offerPrice} ج.م</span>`
+                : `<span class="price-new">${currentProduct.price} ج.م</span>`;
+
+            // Prepare Gallery
+            let galleryImages = [currentProduct.coverImage];
+            if(currentProduct.gallery && currentProduct.gallery.length > 0) {
+                galleryImages = galleryImages.concat(currentProduct.gallery);
+            }
+
+            let thumbsHtml = galleryImages.map((url, index) => 
+                `<img src="${url}" class="thumb ${index===0?'active':''}" onclick="changeMainImage('${url}', this)">`
+            ).join('');
+
+            const html = `
+                <div class="product-wrapper">
+                    <div class="gallery">
+                        <img src="${currentProduct.coverImage}" id="mainImage" class="main-img" alt="${currentProduct.name}">
+                        ${galleryImages.length > 1 ? `<div class="thumbnails">${thumbsHtml}</div>` : ''}
+                    </div>
+                    <div class="details">
+                        <h1>${currentProduct.name}</h1>
+                        <div class="price-area">${priceHtml}</div>
+                        <div class="description">${currentProduct.description.replace(/\n/g, '<br>')}</div>
+                        ${currentProduct.ingredients ? `
+                            <div class="ingredients">
+                                <h3>المكونات:</h3>
+                                <p>${currentProduct.ingredients}</p>
+                            </div>
+                        ` : ''}
+                        <button class="btn-order" onclick="openModal()">اطلب الآن</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('productContainer').innerHTML = html;
+
+            // Prepare Modal Data
+            document.getElementById('modalProductName').value = currentProduct.name;
+            document.getElementById('modalProductPrice').value = `${finalPrice} ج.م`;
+        }
+
+        window.changeMainImage = (url, el) => {
+            document.getElementById('mainImage').src = url;
+            document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('orderModal');
+        window.openModal = () => { modal.classList.add('active'); }
+        document.getElementById('closeModal').onclick = () => { modal.classList.remove('active'); }
+        window.onclick = (e) => { if (e.target == modal) { modal.classList.remove('active'); } }
+
+        // WhatsApp Submission
+        document.getElementById('orderForm').onsubmit = (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const address = document.getElementById('customerAddress').value;
+            const notes = document.getElementById('customerNotes').value;
+            
+            const date = new Date().toLocaleString('ar-EG');
+            
+            const message = `*طلب جديد من مطبخ هيبتا 👨‍🍳*\n\n` +
+                            `*العميل:* ${name}\n` +
+                            `*الهاتف:* ${phone}\n` +
+                            `*العنوان:* ${address}\n` +
+                            `*المنتج:* ${currentProduct.name}\n` +
+                            `*السعر:* ${document.getElementById('modalProductPrice').value}\n` +
+                            `*التاريخ:* ${date}\n` +
+                            (notes ? `*ملاحظات:* ${notes}\n` : '') +
+                            `\nشكراً لاختياركم مطبخ هيبتا!`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/201111759207?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+            modal.classList.remove('active');
+            document.getElementById('orderForm').reset();
+        }
+
+        window.addEventListener('DOMContentLoaded', loadProduct);
+    </script>
+</body>
+</html>

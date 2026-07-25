@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطبخ هيبتا للأكل البيتي</title>
+    <meta name="description" content="أشهى الوجبات المصنوعة بحب تقدم لكم في مكان واحد. مطبخ هيبتا للأكل البيتي.">
+    <meta property="og:title" content="مطبخ هيبتا للأكل البيتي">
+    <meta property="og:description" content="أشهى الوجبات المصنوعة بحب تقدم لكم في مكان واحد.">
+    <meta property="og:image" content="https://i.ibb.co/F4XJw9v7/image.png">
+    
+    <style>
+        :root {
+            --header-color: #9C8478;
+            --title-color: #A82E2B;
+            --text-color: #000000;
+            --bg-color: #FFFFFF;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
+        body { background-color: var(--bg-color); color: var(--text-color); overflow-x: hidden; scroll-behavior: smooth; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Header */
+        header { background-color: var(--header-color); padding: 15px 5%; display: flex; justify-content: center; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        header img { height: 70px; object-fit: contain; }
+
+        /* Hero */
+        .hero { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; background: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,1)); animation: fadeIn 1s ease; }
+        .hero h1 { color: var(--title-color); font-size: 3rem; margin-bottom: 20px; }
+        .hero p { font-size: 1.2rem; margin-bottom: 30px; max-width: 600px; color: #555; }
+        .btn-primary { background-color: var(--title-color); color: #fff; padding: 12px 30px; border-radius: 25px; font-size: 1.1rem; border: none; cursor: pointer; transition: var(--transition); display: inline-block; }
+        .btn-primary:hover { background-color: #8a2422; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(168, 46, 43, 0.3); }
+        
+        .scroll-indicator { margin-top: 50px; animation: bounce 2s infinite; color: var(--header-color); font-size: 24px; }
+
+        /* Products Grid */
+        .products-section { padding: 80px 5%; max-width: 1200px; margin: 0 auto; }
+        .section-title { text-align: center; color: var(--title-color); font-size: 2.5rem; margin-bottom: 50px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        
+        .card { background: #fff; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: var(--transition); position: relative; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .card-img { width: 100%; height: 200px; object-fit: cover; }
+        .badge { position: absolute; top: 15px; right: 15px; background: var(--title-color); color: #fff; padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: bold; }
+        .card-content { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-title { font-size: 1.3rem; margin-bottom: 10px; color: var(--text-color); }
+        .card-price-container { margin-bottom: 20px; flex-grow: 1; }
+        .price-old { text-decoration: line-through; color: #999; font-size: 0.9rem; margin-left: 10px; }
+        .price-new { color: var(--title-color); font-size: 1.3rem; font-weight: bold; }
+        .price-regular { color: var(--text-color); font-size: 1.2rem; font-weight: bold; }
+        .btn-outline { border: 2px solid var(--header-color); color: var(--header-color); padding: 10px; text-align: center; border-radius: 8px; transition: var(--transition); width: 100%; display: block; font-weight: bold; }
+        .btn-outline:hover { background: var(--header-color); color: #fff; }
+
+        /* Skeleton Loading */
+        .skeleton { background: #eee; background: linear-gradient(110deg, #ececec 8%, #f5f5f5 18%, #ececec 33%); border-radius: 5px; background-size: 200% 100%; animation: 1.5s shine linear infinite; }
+        .skeleton-img { height: 200px; width: 100%; }
+        .skeleton-text { height: 20px; width: 80%; margin: 10px 20px; }
+        .skeleton-btn { height: 40px; width: 90%; margin: 10px 20px 20px; border-radius: 8px; }
+
+        /* Footer */
+        footer { background-color: #f9f9f9; padding: 40px 5%; text-align: center; border-top: 1px solid #eee; margin-top: 50px; }
+        .footer-content { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+        .footer-link { color: var(--header-color); font-weight: bold; transition: var(--transition); }
+        .footer-link:hover { color: var(--title-color); }
+        .admin-link { margin-top: 20px; font-size: 0.9rem; color: #888; display: inline-block; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-20px); } 60% { transform: translateY(-10px); } }
+        @keyframes shine { to { background-position-x: -200%; } }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html">
+            <img src="https://i.ibb.co/F4XJw9v7/image.png" alt="مطبخ هيبتا للأكل البيتي لوجو">
+        </a>
+    </header>
+
+    <section class="hero">
+        <h1>مطبخ هيبتا للأكل البيتي</h1>
+        <p>أشهى الوجبات المصنوعة بحب تقدم لكم في مكان واحد. اختبر المذاق الأصيل وجودة المكونات.</p>
+        <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView();">اطلب الآن</button>
+        <div class="scroll-indicator">↓</div>
+    </section>
+
+    <section id="products" class="products-section">
+        <h2 class="section-title">قائمة أكلاتنا</h2>
+        <div class="grid" id="productsGrid">
+            <!-- Skeleton Loader -->
+            <div class="card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:50%"></div><div class="skeleton skeleton-btn"></div></div>
+            <div class="card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:50%"></div><div class="skeleton skeleton-btn"></div></div>
+            <div class="card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:50%"></div><div class="skeleton skeleton-btn"></div></div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <p>تواصل معنا: <a href="tel:01111759207" class="footer-link" dir="ltr">01111759207</a></p>
+            <p>تابعنا على: <a href="https://www.facebook.com/share/1BriZkmg51/" target="_blank" class="footer-link">فيسبوك</a></p>
+            <p>© جميع حقوق الطبع والنشر محفوظة لمطبخ هيبتا للأكل البيتي 2026</p>
+            <a href="admin-login.html" class="admin-link">اضغط هنا للوصول إلى لوحة التحكم</a>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase.js';
+        import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        async function loadProducts() {
+            const grid = document.getElementById('productsGrid');
+            try {
+                const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+                
+                grid.innerHTML = ''; // إزالة الـ Skeletons
+                
+                if(querySnapshot.empty) {
+                    grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">لا توجد منتجات حالياً.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const hasOffer = data.hasOffer;
+                    const priceHtml = hasOffer 
+                        ? `<span class="price-old">${data.price} ج.م</span> <span class="price-new">${data.offerPrice} ج.م</span>`
+                        : `<span class="price-regular">${data.price} ج.م</span>`;
+                    
+                    const badgeHtml = hasOffer ? `<div class="badge">عرض</div>` : '';
+
+                    const card = `
+                        <div class="card">
+                            ${badgeHtml}
+                            <img src="${data.coverImage || 'https://via.placeholder.com/300'}" alt="${data.name}" class="card-img" loading="lazy">
+                            <div class="card-content">
+                                <h3 class="card-title">${data.name}</h3>
+                                <div class="card-price-container">
+                                    ${priceHtml}
+                                </div>
+                                <a href="product.html?id=${doc.id}" class="btn-outline">عرض التفاصيل</a>
+                            </div>
+                        </div>
+                    `;
+                    grid.insertAdjacentHTML('beforeend', card);
+                });
+            } catch (error) {
+                console.error("Error loading products: ", error);
+                grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: red;">حدث خطأ أثناء تحميل المنتجات.</p>';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html>

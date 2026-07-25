@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - لوحة التحكم</title>
+    <style>
+        :root { --header-color: #9C8478; --title-color: #A82E2B; --font-main: 'Segoe UI', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
+        body { background-color: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        
+        .login-card { background: #fff; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        .login-card img { height: 80px; margin-bottom: 20px; }
+        .login-card h2 { color: var(--header-color); margin-bottom: 30px; }
+        
+        .form-group { margin-bottom: 20px; text-align: right; }
+        .form-group label { display: block; margin-bottom: 8px; color: #555; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; outline: none; }
+        .form-group input:focus { border-color: var(--header-color); }
+        
+        .btn-login { width: 100%; background: var(--title-color); color: #fff; padding: 12px; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-login:hover { background: #8a2422; }
+        .error-msg { color: var(--title-color); margin-top: 15px; display: none; }
+        .back-link { display: inline-block; margin-top: 20px; color: var(--header-color); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <img src="https://i.ibb.co/F4XJw9v7/image.png" alt="مطبخ هيبتا">
+        <h2>تسجيل الدخول للإدارة</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="email" required dir="ltr">
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="password" required dir="ltr">
+            </div>
+            <button type="submit" class="btn-login" id="loginBtn">دخول</button>
+            <div id="errorMsg" class="error-msg"></div>
+        </form>
+        <a href="index.html" class="back-link">العودة للموقع</a>
+    </div>
+
+    <script type="module">
+        import { auth, ADMIN_EMAIL } from './firebase.js';
+        import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        // التحقق إذا كان مسجلاً بالفعل
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email === ADMIN_EMAIL) {
+                window.location.href = 'dashboard.html';
+            }
+        });
+
+        const loginForm = document.getElementById('loginForm');
+        const errorMsg = document.getElementById('errorMsg');
+        const loginBtn = document.getElementById('loginBtn');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMsg.style.display = 'none';
+            loginBtn.textContent = 'جاري الدخول...';
+            loginBtn.disabled = true;
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                if (user.email !== ADMIN_EMAIL) {
+                    await signOut(auth);
+                    throw new Error('Access Denied: غير مصرح لك بدخول لوحة التحكم.');
+                }
+
+                window.location.href = 'dashboard.html';
+            } catch (error) {
+                errorMsg.textContent = error.message.includes('Access Denied') ? error.message : 'البريد أو كلمة المرور غير صحيحة.';
+                errorMsg.style.display = 'block';
+                loginBtn.textContent = 'دخول';
+                loginBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
